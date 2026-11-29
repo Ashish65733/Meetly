@@ -1,6 +1,6 @@
 import express from "express";
 import { createServer } from "node:http";
-import { connectToSocket } from "./controllers/socketManager";
+import { connectToSocket } from "./controllers/socketManager.js";
 import cors from "cors";
 
 const app = express();
