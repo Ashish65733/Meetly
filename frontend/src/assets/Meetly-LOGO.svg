@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="240 250 690 570" width="690" height="570">
+  <defs>
+    <linearGradient id="gBody" gradientUnits="userSpaceOnUse" x1="270" y1="290" x2="730" y2="790">
+      <stop offset="0" stop-color="#6769F2"/>
+      <stop offset="0.5" stop-color="#5249E4"/>
+      <stop offset="1" stop-color="#4339B4"/>
+    </linearGradient>
+    <linearGradient id="gCam" gradientUnits="userSpaceOnUse" x1="620" y1="380" x2="910" y2="750">
+      <stop offset="0" stop-color="#5A5BF1"/>
+      <stop offset="0.5" stop-color="#4F46E5"/>
+      <stop offset="1" stop-color="#3A30AE"/>
+    </linearGradient>
+    <linearGradient id="gDot" gradientUnits="userSpaceOnUse" x1="450" y1="620" x2="545" y2="530">
+      <stop offset="0" stop-color="#0BB4CC"/>
+      <stop offset="1" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Large rounded body -->
+  <path fill="url(#gBody)" d="M256 513 A241 241 0 0 1 738 513 L738 557 A241 241 0 0 1 256 557 Z"/>
+
+  <!-- Light ring / slot cut-out -->
+  <g fill="#E2E2F8">
+    <circle cx="496" cy="576" r="96"/>
+    <polygon points="560,560 586,539 640,519 640,484 640,608 570,600"/>
+  </g>
+
+  <!-- Teal-green center dot -->
+  <circle cx="496" cy="576" r="56" fill="url(#gDot)"/>
+
+  <!-- Camera body -->
+  <path fill="url(#gCam)" d="M616 570 L616 445 Q616 400 655 378 L832 279 Q860 263 884 280 Q912 297 912 330 L912 695 Q912 730 884 745 Q860 758 832 744 L655 640 Q616 617 616 570 Z"/>
+
+  <!-- Small light dot -->
+  <circle cx="776" cy="512" r="28" fill="#E2E2F8"/>
+</svg>

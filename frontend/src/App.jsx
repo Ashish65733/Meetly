@@ -1,9 +1,17 @@
-import React from 'react'
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
+import PublicRoute from "./components/PublicRoute";
 
-function App() {
+export default function App() {
   return (
-    <div>App</div>
-  )
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route element={<PublicRoute />}></Route>
+          <Route element={<ProtectedRoute />}></Route>
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  );
 }
-
-export default App
