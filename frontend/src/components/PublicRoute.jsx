@@ -4,5 +4,5 @@ import { useAuth } from "../hooks/useAuth";
 export default function PublicRoute() {
   const { isAuthenticated, loading } = useAuth();
   if (loading) return null;
-  return isAuthenticated ? <Navigate to="/" replace /> : <Outlet />;
+  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <Outlet />;
 }
