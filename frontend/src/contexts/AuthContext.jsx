@@ -1,51 +1,78 @@
-import { createContext, useContext, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AuthContext } from "./auth-context";
 import { authService } from "../api/authService";
-import axios from "axios";
-import httpStatus from "http-status";
+import { AUTH_EXPIRED_EVENT } from "../api/client";
+import { tokenStorage } from "../utils/tokenStorage";
 
-export const AuthContext = createContext({});
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  // Only "loading" when there is a stored token that still has to be verified.
+  const [loading, setLoading] = useState(() => Boolean(tokenStorage.get()));
 
-export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
-});
+  // Restore the session on first load.
+  useEffect(() => {
+    if (!tokenStorage.get()) return;
 
-export const AuthProvider = ({ children }) => {
-  const authContext = useContext(AuthContext);
-
-  const [user, setUser] = useState(authContext);
-
-  const login = async (credentials) => {
-    try {
-      let request = await authService.login(credentials);
-
-      if (request.status === httpStatus.OK) {
-        localStorage.setItem("token", request.data.token);
-        setUser(request.data.user);
-        return request.data;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data } = await authService.me();
+        if (!cancelled) setUser(data.user);
+      } catch {
+        // 401 is cleared by the axios interceptor. For network errors we keep
+        // the token and simply start signed-out.
+        if (!cancelled) setUser(null);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-    } catch (err) {
-      throw err;
-    }
-  };
+    })();
 
-  const register = async (credentials) => {
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Token rejected by the server while using the app -> sign out locally.
+  useEffect(() => {
+    const onExpired = () => setUser(null);
+    window.addEventListener(AUTH_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onExpired);
+  }, []);
+
+  const login = useCallback(async ({ username, password, remember = true }) => {
+    const { data } = await authService.login({ username, password });
+    tokenStorage.set(data.token, remember);
+    setUser(data.user);
+    return data.user;
+  }, []);
+
+  const register = useCallback(async ({ name, username, password }) => {
+    const { data } = await authService.register({ name, username, password });
+    return data.message;
+  }, []);
+
+  const logout = useCallback(async () => {
     try {
-      let request = await authService.register(credentials);
-
-      if (request.status === httpStatus.CREATED) {
-        return request.data.message;
-      }
-    } catch (err) {
-      throw err;
+      await authService.logout();
+    } catch {
+      /* token may already be invalid; still sign out locally */
+    } finally {
+      tokenStorage.clear();
+      setUser(null);
     }
-  };
+  }, []);
 
-  const data = {
-    user,
-    setUser,
-    register,
-    login,
-  };
+  const value = useMemo(
+    () => ({
+      user,
+      loading,
+      isAuthenticated: Boolean(user),
+      login,
+      register,
+      logout,
+    }),
+    [user, loading, login, register, logout],
+  );
 
-  return <AuthContext.Provider value={data}>{children}</AuthContext.Provider>;
-};
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
