@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Logo from "../components/common/Logo";
+import AnimatedHeight from "../components/auth/AnimatedHeight";
 import AuthMarketingPanel from "../components/auth/AuthMarketingPanel";
 import AuthTabs from "../components/auth/AuthTabs";
 import LoginForm from "../components/auth/LoginForm";
@@ -13,6 +14,7 @@ export default function Authentication() {
   const [registered, setRegistered] = useState({ username: "", message: "" });
 
   const setMode = (next) => {
+    if (next === mode) return;
     setRegistered({ username: "", message: "" });
     setParams(next === "register" ? { mode: "register" } : {}, {
       replace: true,
@@ -27,11 +29,14 @@ export default function Authentication() {
     setParams({}, { replace: true });
   };
 
+  // Content slides in from the side the tab is on.
+  const from = mode === "register" ? "14px" : "-14px";
+
   return (
-    <div className="grid min-h-screen bg-surface lg:grid-cols-2">
+    <div className="grid min-h-dvh bg-surface lg:grid-cols-2">
       <AuthMarketingPanel />
 
-      <main className="flex flex-col px-4 py-6 sm:px-8">
+      <main className="flex min-h-dvh flex-col px-4 py-4 sm:px-8">
         <div className="flex items-center justify-between">
           <Logo />
           <Link
@@ -41,16 +46,21 @@ export default function Authentication() {
           </Link>
         </div>
 
-        <div className="flex flex-1 items-center justify-center py-10">
-          <div className="w-full max-w-md rounded-2xl border border-outline-variant/40 bg-surface-container-lowest p-6 shadow-sm sm:p-8">
-            <h1 className="text-headline-md text-on-surface">
-              {mode === "login" ? "Welcome back" : "Create your account"}
-            </h1>
-            <p className="mb-6 mt-1 text-body-md text-on-surface-variant">
-              {mode === "login"
-                ? "Sign in to start or rejoin a meeting."
-                : "It takes less than a minute."}
-            </p>
+        <div className="flex flex-1 items-center justify-center py-4">
+          <div className="w-full max-w-104 rounded-2xl border border-outline-variant/40 bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+            <div
+              key={`head-${mode}`}
+              className="auth-pane"
+              style={{ "--from": from }}>
+              <h1 className="text-headline-md text-on-surface">
+                {mode === "login" ? "Welcome back" : "Create your account"}
+              </h1>
+              <p className="mb-4 mt-0.5 text-body-md text-on-surface-variant">
+                {mode === "login"
+                  ? "Sign in to start or rejoin a meeting."
+                  : "It takes less than a minute."}
+              </p>
+            </div>
 
             <AuthTabs mode={mode} onChange={setMode} />
 
@@ -58,19 +68,29 @@ export default function Authentication() {
               id="auth-panel"
               role="tabpanel"
               aria-labelledby={`tab-${mode}`}
-              className="mt-6">
-              {mode === "login" ? (
-                <LoginForm
-                  key={registered.username || "login"}
-                  defaultUsername={registered.username}
-                  notice={registered.message}
-                />
-              ) : (
-                <RegisterForm onRegistered={handleRegistered} />
-              )}
+              className="mt-4">
+              <AnimatedHeight>
+                <div
+                  key={
+                    mode === "login"
+                      ? registered.username || "login"
+                      : "register"
+                  }
+                  className="auth-pane"
+                  style={{ "--from": from }}>
+                  {mode === "login" ? (
+                    <LoginForm
+                      defaultUsername={registered.username}
+                      notice={registered.message}
+                    />
+                  ) : (
+                    <RegisterForm onRegistered={handleRegistered} />
+                  )}
+                </div>
+              </AnimatedHeight>
             </div>
 
-            <p className="mt-6 text-center text-body-md text-on-surface-variant">
+            <p className="mt-4 text-center text-body-md text-on-surface-variant">
               Just have a room code?{" "}
               <Link
                 to="/#join"

@@ -17,7 +17,7 @@ export default function AuthField({
 
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-label-lg text-on-surface">
+      <label htmlFor={id} className="mb-1 block text-label-lg text-on-surface">
         {label}
       </label>
       <div className="relative">
@@ -33,7 +33,7 @@ export default function AuthField({
           type={isPassword && show ? "text" : type}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
-          className={`h-11 w-full rounded-lg border bg-surface-container-lowest text-body-md text-on-surface placeholder:text-outline transition-colors focus:outline-none focus:ring-2 ${
+          className={`h-10 w-full rounded-lg border bg-surface-container-lowest text-body-md text-on-surface placeholder:text-outline transition-colors focus:outline-none focus:ring-2 ${
             icon ? "pl-10" : "pl-3.5"
           } ${isPassword ? "pr-11" : "pr-3.5"} ${
             error
@@ -55,11 +55,11 @@ export default function AuthField({
         )}
       </div>
       {error ? (
-        <p id={`${id}-err`} className="mt-1.5 text-body-sm text-error">
+        <p id={`${id}-err`} className="mt-1 text-body-sm text-error">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1.5 text-body-sm text-on-surface-variant">
+        <p id={`${id}-hint`} className="mt-1 text-body-sm text-on-surface-variant">
           {hint}
         </p>
       ) : null}

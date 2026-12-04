@@ -104,7 +104,7 @@ export default function RegisterForm({ onRegistered }) {
           <span>I agree to the Terms of Service and Privacy Policy.</span>
         </label>
         {errors.terms && (
-          <p className="mt-1.5 text-body-sm text-error">{errors.terms}</p>
+          <p className="mt-1 text-body-sm text-error">{errors.terms}</p>
         )}
       </div>
 

@@ -7,7 +7,7 @@ export default function PasswordStrength({ password }) {
   if (!password) return null;
 
   return (
-    <div className="mt-2" aria-live="polite">
+    <div className="mt-1.5" aria-live="polite">
       <div className="flex gap-1.5" aria-hidden="true">
         {[1, 2, 3, 4].map((i) => (
           <span
