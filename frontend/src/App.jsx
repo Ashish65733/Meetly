@@ -5,6 +5,7 @@ import PublicRoute from "./components/PublicRoute.jsx";
 import Authentication from "./pages/Authentication.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import LandingPage from "./pages/LandingPage.jsx";
+import VideoMeet from "./pages/VideoMeet.jsx";
 
 export default function App() {
   return (
@@ -15,6 +16,8 @@ export default function App() {
             <Route path="/auth" element={<Authentication />} />
             <Route path="/" element={<LandingPage />} />
           </Route>
+          <Route path="/room/:code" element={<VideoMeet />} />
+          <Route path="/lobby/:code" element={<VideoMeet />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<Dashboard />} />
           </Route>
