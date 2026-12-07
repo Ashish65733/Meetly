@@ -6,10 +6,10 @@ import { useLocalMedia } from "../hooks/useLocalMedia";
 import { usePeerMesh } from "../hooks/usePeerMesh";
 import { useRoomSocket } from "../hooks/useRoomSocket";
 import { useScreenShare } from "../hooks/useScreenShare";
-import ChatPanel from "../components/meeting/ChatPanel";
-import ControlBar from "../components/meeting/ControlBar";
-import Lobby from "../components/meeting/Lobby";
-import VideoTile from "../components/meeting/VideoTile";
+import ChatPanel from "../components/meeting/ChatPanel.jsx";
+import ControlBar from "../components/meeting/ControlBar.jsx";
+import Lobby from "../components/meeting/Lobby.jsx";
+import VideoTile from "../components/meeting/VideoTile.jsx";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // This page only CONNECTS the pieces. Read it top to bottom = the whole system:
