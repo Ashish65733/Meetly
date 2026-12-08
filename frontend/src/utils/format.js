@@ -25,3 +25,7 @@ export function formatWhen(ts, now = new Date()) {
     diffDays === 0 ? "Today" : diffDays === 1 ? "Yesterday" : dateFmt.format(d);
   return `${day}, ${timeFmt.format(d)}`;
 }
+
+export function formatTime(ts) {
+  return timeFmt.format(new Date(ts));
+}
