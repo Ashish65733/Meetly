@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { activityService } from "../api/activityService";
 import { useAuth } from "../hooks/useAuth";
 import { useChat } from "../hooks/useChat";
 import { useLocalMedia } from "../hooks/useLocalMedia";
@@ -23,7 +24,8 @@ import VideoTile from "../components/meeting/VideoTile.jsx";
 export default function VideoMeet() {
   const { code } = useParams(); // room code from the URL: /room/:code
   const navigate = useNavigate();
-  const { user } = useAuth(); // guests are allowed, so user can be null
+  const location = useLocation(); // Dashboard/History pass { role } here
+  const { user, isAuthenticated } = useAuth(); // guests are allowed, so user can be null
 
   const [joined, setJoined] = useState(false);
   const [username, setUsername] = useState(user?.name ?? "");
@@ -46,6 +48,16 @@ export default function VideoMeet() {
 
   const handleJoin = () => {
     setJoined(true);
+    // Signed-in users get this room added to their history (best effort: a
+    // failure here must never block the call).
+    if (isAuthenticated) {
+      activityService
+        .add({
+          meetingCode: code.toLowerCase(),
+          role: location.state?.role ?? "joined",
+        })
+        .catch(() => {});
+    }
     join(); // connect -> useRoomSocket sends "join-call" -> server tells everyone -> handshakes start
   };
 

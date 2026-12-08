@@ -8,6 +8,7 @@ import LandingPage from "./pages/LandingPage.jsx";
 import VideoMeet from "./pages/VideoMeet.jsx";
 import AppLayout from "./components/layout/AppLayout.jsx";
 import ComingSoon from "./pages/ComingSoon.jsx";
+import History from "./pages/History.jsx";
 
 export default function App() {
   return (
@@ -25,7 +26,7 @@ export default function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route
                 path="/history"
-                element={<ComingSoon title="Meeting history" />}
+                element={<History/>}
               />
               <Route
                 path="/recordings"
