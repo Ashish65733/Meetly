@@ -1,10 +1,17 @@
 import userModel from "../models/user.model.js";
+import meetingModel from "../models/meeting.model.js";
 import bcrypt from "bcrypt";
 import httpStatus from "http-status";
 import crypto from "crypto";
 
 const USERNAME_RE = /^[A-Za-z0-9_]{4,20}$/;
 const MIN_PASSWORD_LENGTH = 6;
+// Activity (meeting history)
+const ROOM_CODE_RE = /^[a-z0-9][a-z0-9-]{2,31}$/;
+const ROLES = ["hosted", "joined"];
+const DEDUPE_WINDOW_MS = 60_000; // same room twice within a minute = one entry
+const DEFAULT_LIMIT = 20;
+const MAX_LIMIT = 100;
 
 // Use : Never send the hash or the token back as part of the profile.
 const publicUser = (user) => ({ name: user.name, username: user.username });
@@ -118,5 +125,137 @@ export const logout = async (req, res) => {
   }
 };
 
-export const addToActivity = async (req, res) => {};
-export const getAllActivity = async (req, res) => {};
+const publicMeeting = (m) => ({
+  id: String(m._id),
+  meetingCode: m.meetingCode,
+  role: m.role ?? "joined",
+  date: m.date,
+});
+
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const toPositiveInt = (value, fallback) => {
+  const n = Number.parseInt(value, 10);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+};
+
+// POST /add-to-activity  (requireAuth)
+// body: { meetingCode, role?: "hosted" | "joined" }
+// Called by the client when the user actually joins a room.
+export const addToActivity = async (req, res) => {
+  const meetingCode =
+    typeof req.body.meetingCode === "string"
+      ? req.body.meetingCode.trim().toLowerCase()
+      : "";
+  const role = req.body.role ?? "joined";
+
+  if (!ROOM_CODE_RE.test(meetingCode)) {
+    return res
+      .status(httpStatus.BAD_REQUEST)
+      .json({ message: "A valid meeting code is required" });
+  }
+  if (!ROLES.includes(role)) {
+    return res
+      .status(httpStatus.BAD_REQUEST)
+      .json({ message: 'Role must be "hosted" or "joined"' });
+  }
+
+  try {
+    const user_id = String(req.user._id);
+
+    // Double clicks / page reloads should not create duplicate rows.
+    const recent = await meetingModel.findOne({
+      user_id,
+      meetingCode,
+      date: { $gte: new Date(Date.now() - DEDUPE_WINDOW_MS) },
+    });
+    if (recent) {
+      return res
+        .status(httpStatus.OK)
+        .json({ message: "Already recorded", meeting: publicMeeting(recent) });
+    }
+
+    const meeting = await meetingModel.create({ user_id, meetingCode, role });
+    return res
+      .status(httpStatus.CREATED)
+      .json({ message: "Activity recorded", meeting: publicMeeting(meeting) });
+  } catch (err) {
+    return res
+      .status(httpStatus.INTERNAL_SERVER_ERROR)
+      .json({ message: `Something went wrong : ${err.message}` });
+  }
+};
+
+// GET /get-all-activity  (requireAuth)
+// query: q, role=hosted|joined, from, to (ISO dates), sort=newest|oldest, page, limit
+// -> { meetings, total, page, pages, counts: { all, hosted, joined } }
+// `counts` ignore the filters so the UI can show totals on its filter chips.
+export const getAllActivity = async (req, res) => {
+  const { role, from, to } = req.query;
+  const q =
+    typeof req.query.q === "string"
+      ? req.query.q.trim().toLowerCase().slice(0, 32)
+      : "";
+  const sortDir = req.query.sort === "oldest" ? 1 : -1;
+  const page = toPositiveInt(req.query.page, 1);
+  const limit = Math.min(
+    toPositiveInt(req.query.limit, DEFAULT_LIMIT),
+    MAX_LIMIT,
+  );
+
+  if (role && !ROLES.includes(role)) {
+    return res
+      .status(httpStatus.BAD_REQUEST)
+      .json({ message: 'Role must be "hosted" or "joined"' });
+  }
+
+  const fromDate = from ? new Date(from) : null;
+  const toDate = to ? new Date(to) : null;
+  if (
+    (fromDate && Number.isNaN(fromDate.getTime())) ||
+    (toDate && Number.isNaN(toDate.getTime()))
+  ) {
+    return res
+      .status(httpStatus.BAD_REQUEST)
+      .json({ message: "from/to must be valid dates" });
+  }
+
+  try {
+    const base = { user_id: String(req.user._id) };
+    const filter = { ...base };
+
+    // Old rows have no role, so "joined" means "anything that is not hosted".
+    if (role === "hosted") filter.role = "hosted";
+    if (role === "joined") filter.role = { $ne: "hosted" };
+    if (q) filter.meetingCode = { $regex: escapeRegExp(q), $options: "i" };
+    if (fromDate || toDate) {
+      filter.date = {};
+      if (fromDate) filter.date.$gte = fromDate;
+      if (toDate) filter.date.$lte = toDate;
+    }
+
+    const [meetings, total, all, hosted] = await Promise.all([
+      meetingModel
+        .find(filter)
+        .sort({ date: sortDir, _id: sortDir })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      meetingModel.countDocuments(filter),
+      meetingModel.countDocuments(base),
+      meetingModel.countDocuments({ ...base, role: "hosted" }),
+    ]);
+
+    return res.status(httpStatus.OK).json({
+      meetings: meetings.map(publicMeeting),
+      total,
+      page,
+      pages: Math.max(1, Math.ceil(total / limit)),
+      counts: { all, hosted, joined: all - hosted },
+    });
+  } catch (err) {
+    return res
+      .status(httpStatus.INTERNAL_SERVER_ERROR)
+      .json({ message: `Something went wrong : ${err.message}` });
+  }
+};
