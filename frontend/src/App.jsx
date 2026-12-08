@@ -6,6 +6,9 @@ import Authentication from "./pages/Authentication.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import LandingPage from "./pages/LandingPage.jsx";
 import VideoMeet from "./pages/VideoMeet.jsx";
+import AppLayout from "./components/layout/AppLayout.jsx";
+import ComingSoon from "./pages/ComingSoon.jsx";
+import History from "./pages/History.jsx";
 
 export default function App() {
   return (
@@ -19,7 +22,21 @@ export default function App() {
           <Route path="/room/:code" element={<VideoMeet />} />
           <Route path="/lobby/:code" element={<VideoMeet />} />
           <Route element={<ProtectedRoute />}>
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route element={<AppLayout />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route
+                path="/history"
+                element={<History/>}
+              />
+              <Route
+                path="/recordings"
+                element={<ComingSoon title="Recordings" />}
+              />
+              <Route
+                path="/contacts"
+                element={<ComingSoon title="Contacts" />}
+              />
+            </Route>
           </Route>
         </Routes>
       </AuthProvider>

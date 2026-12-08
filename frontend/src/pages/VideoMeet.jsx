@@ -1,15 +1,16 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { activityService } from "../api/activityService";
 import { useAuth } from "../hooks/useAuth";
 import { useChat } from "../hooks/useChat";
 import { useLocalMedia } from "../hooks/useLocalMedia";
 import { usePeerMesh } from "../hooks/usePeerMesh";
 import { useRoomSocket } from "../hooks/useRoomSocket";
 import { useScreenShare } from "../hooks/useScreenShare";
-import ChatPanel from "../components/meeting/ChatPanel";
-import ControlBar from "../components/meeting/ControlBar";
-import Lobby from "../components/meeting/Lobby";
-import VideoTile from "../components/meeting/VideoTile";
+import ChatPanel from "../components/meeting/ChatPanel.jsx";
+import ControlBar from "../components/meeting/ControlBar.jsx";
+import Lobby from "../components/meeting/Lobby.jsx";
+import VideoTile from "../components/meeting/VideoTile.jsx";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // This page only CONNECTS the pieces. Read it top to bottom = the whole system:
@@ -23,7 +24,8 @@ import VideoTile from "../components/meeting/VideoTile";
 export default function VideoMeet() {
   const { code } = useParams(); // room code from the URL: /room/:code
   const navigate = useNavigate();
-  const { user } = useAuth(); // guests are allowed, so user can be null
+  const location = useLocation(); // Dashboard/History pass { role } here
+  const { user, isAuthenticated } = useAuth(); // guests are allowed, so user can be null
 
   const [joined, setJoined] = useState(false);
   const [username, setUsername] = useState(user?.name ?? "");
@@ -46,6 +48,16 @@ export default function VideoMeet() {
 
   const handleJoin = () => {
     setJoined(true);
+    // Signed-in users get this room added to their history (best effort: a
+    // failure here must never block the call).
+    if (isAuthenticated) {
+      activityService
+        .add({
+          meetingCode: code.toLowerCase(),
+          role: location.state?.role ?? "joined",
+        })
+        .catch(() => {});
+    }
     join(); // connect -> useRoomSocket sends "join-call" -> server tells everyone -> handshakes start
   };
 

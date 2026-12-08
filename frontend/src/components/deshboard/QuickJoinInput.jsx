@@ -1,9 +1,7 @@
 import { useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Icon from "../common/Icon";
-import { extractRoomCode } from "../../utils/roomCode";
-
-const VALID_CODE = /^[a-z0-9][a-z0-9-]{2,31}$/;
+import { extractRoomCode, isValidRoomCode } from "../../utils/roomCode";
 
 export default function QuickJoinInput({ id = "meeting-code", hint }) {
   const navigate = useNavigate();
@@ -14,12 +12,12 @@ export default function QuickJoinInput({ id = "meeting-code", hint }) {
   const onSubmit = (e) => {
     e.preventDefault();
     const code = extractRoomCode(value);
-    if (!VALID_CODE.test(code)) {
+    if (!isValidRoomCode(code)) {
       setError("Enter a valid meeting code or invite link (e.g. sync-402).");
       return;
     }
     setError("");
-    
+
     navigate(`/lobby/${code}`);
   };
 

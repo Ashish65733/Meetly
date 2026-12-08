@@ -18,3 +18,8 @@ export function extractRoomCode(raw) {
   const last = value.split(/[/?#]/).filter(Boolean).pop() ?? "";
   return last.toLowerCase();
 }
+
+// 3-32 chars: lowercase letters, digits and dashes (same rule the backend rooms accept).
+export function isValidRoomCode(code) {
+  return /^[a-z0-9][a-z0-9-]{2,31}$/.test(code);
+}
