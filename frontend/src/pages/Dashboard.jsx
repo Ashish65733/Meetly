@@ -4,20 +4,17 @@ import GreetingHeader from "../components/deshboard/GreetingHeader.jsx";
 import JoinMeetingCard from "../components/deshboard/JoinMeetingCard.jsx";
 import RecentMeetings from "../components/deshboard/RecentMeetings.jsx";
 import { useAuth } from "../hooks/useAuth";
-import { useRecentMeetings } from "../hooks/useRecentMeetings";
+import { useRecentActivity } from "../hooks/useRecentActivity.js";
 
 export default function Dashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { items, add, remove, clear } = useRecentMeetings(
-    user?.username ?? "guest",
-  );
+  const recent = useRecentActivity();
 
-  // Remember the room, then open it (the lobby/call page lives at /room/:code).
-  const openRoom = (code, role) => {
-    add({ code, role });
-    navigate(`/room/${code}`);
-  };
+  // The call page records the room in the user's history when they actually
+  // join, so here we only navigate. `role` tells it hosted vs joined.
+  const openRoom = (code, role) =>
+    navigate(`/room/${code}`, { state: { role } });
 
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -29,12 +26,11 @@ export default function Dashboard() {
       </section>
 
       <RecentMeetings
-        items={items}
-        onOpen={(code) =>
-          openRoom(code, items.find((i) => i.code === code)?.role ?? "joined")
-        }
-        onRemove={remove}
-        onClear={clear}
+        status={recent.status}
+        items={recent.items}
+        error={recent.error}
+        onOpen={openRoom}
+        onRetry={recent.retry}
       />
     </div>
   );
