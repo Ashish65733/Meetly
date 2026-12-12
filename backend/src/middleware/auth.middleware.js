@@ -29,3 +29,17 @@ export const requireAuth = async (req, res, next) => {
       .json({ message: `Something went wrong : ${err.message}` });
   }
 };
+
+// Same lookup as requireAuth, but never rejects: a missing or stale token just
+// means "guest". Used by public endpoints that behave differently for hosts.
+export const optionalAuth = async (req, res, next) => {
+  const [scheme, token] = (req.headers.authorization || "").split(" ");
+  if (scheme === "Bearer" && token) {
+    try {
+      req.user = (await userModel.findOne({ token })) || undefined;
+    } catch {
+      req.user = undefined;
+    }
+  }
+  next();
+};
