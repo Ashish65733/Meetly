@@ -29,10 +29,6 @@ export default function App() {
                 element={<History/>}
               />
               <Route
-                path="/recordings"
-                element={<ComingSoon title="Recordings" />}
-              />
-              <Route
                 path="/contacts"
                 element={<ComingSoon title="Contacts" />}
               />
