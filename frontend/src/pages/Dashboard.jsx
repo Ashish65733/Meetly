@@ -11,18 +11,17 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const recent = useRecentActivity();
 
-  // The call page records the room in the user's history when they actually
-  // join, so here we only navigate. `role` tells it hosted vs joined.
-  const openRoom = (code, role) =>
-    navigate(`/room/${code}`, { state: { role } });
+  // The call page records the room in the user's history once the server lets
+  // you in (and decides hosted vs joined), so here we only navigate.
+  const openRoom = (code) => navigate(`/room/${code}`);
 
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <GreetingHeader name={user?.name} />
 
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <JoinMeetingCard onJoin={(code) => openRoom(code, "joined")} />
-        <CreateMeetingCard onStart={(code) => openRoom(code, "hosted")} />
+        <JoinMeetingCard onJoin={openRoom} />
+        <CreateMeetingCard />
       </section>
 
       <RecentMeetings

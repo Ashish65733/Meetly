@@ -7,7 +7,7 @@ import HistoryList from "../components/history/HistoryList";
 import { useActivity } from "../hooks/useActivity";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { downloadCsv } from "../utils/exportCsv";
-import { generateRoomCode } from "../utils/roomCode";
+import { useStartMeeting } from "../hooks/useStartMeeting";
 import { getErrorMessage } from "../utils/validators";
 
 export default function History() {
@@ -46,9 +46,8 @@ export default function History() {
     setRole("");
   };
 
-  // role is passed along so the call page can record hosted vs joined.
-  const openRoom = (code, roomRole) =>
-    navigate(`/room/${code}`, { state: { role: roomRole } });
+  const openRoom = (code) => navigate(`/room/${code}`);
+  const newMeeting = useStartMeeting(); // creates the room on the server, then opens it
 
   // Export fetches EVERY page that matches the current filters, not just what is on screen.
   const exportAll = async () => {
@@ -92,11 +91,11 @@ export default function History() {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <HistoryHeader
-        onNewMeeting={() => openRoom(generateRoomCode(), "hosted")}
+        onNewMeeting={() => newMeeting.start()}
         onExport={exportAll}
         exporting={exporting}
         canExport={activity.total > 0}
-        exportError={exportError}
+        exportError={exportError || newMeeting.error}
       />
 
       <HistoryFilters

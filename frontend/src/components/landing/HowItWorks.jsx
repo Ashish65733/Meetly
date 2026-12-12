@@ -61,15 +61,15 @@ export default function HowItWorks() {
               Ready to test the quality right now?
             </h3>
             <p className="text-body-md text-on-primary-container">
-              Launch an instant room and invite anyone with the code.
+              Create a free account to host. Guests can join with just a code.
             </p>
           </div>
         </div>
         <button
           type="button"
-          onClick={() => navigate(`/lobby/${generateRoomCode()}`)}
+          onClick={() => navigate("/auth?mode=register")}
           className="w-full whitespace-nowrap rounded-xl bg-surface-container-lowest px-6 py-3 text-center text-title-md text-primary shadow transition-colors hover:bg-surface-container-low sm:w-auto">
-          Launch Instant Meeting
+          Sign up to host a meeting
         </button>
       </div>
     </section>

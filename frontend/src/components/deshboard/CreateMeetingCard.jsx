@@ -1,12 +1,21 @@
 import { useState } from "react";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
+import { useStartMeeting } from "../../hooks/useStartMeeting";
 import { generateRoomCode } from "../../utils/roomCode";
 import Icon from "../common/Icon";
 
-export default function CreateMeetingCard({ onStart }) {
+export default function CreateMeetingCard() {
   const [code, setCode] = useState(() => generateRoomCode());
   const { copiedKey, copy } = useCopyToClipboard();
+  const { start, busy, error } = useStartMeeting();
   const link = `${window.location.origin}/room/${code}`;
+
+  // The meeting is created on the server first (you become the host); the link
+  // only works once you have entered the room.
+  const onStart = async () => {
+    const result = await start(code);
+    if (result.conflict) setCode(generateRoomCode()); // code was taken: show a fresh one
+  };
 
   return (
     <div className="relative flex flex-col justify-between overflow-hidden rounded-xl bg-surface-container-lowest p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-7">
@@ -89,12 +98,21 @@ export default function CreateMeetingCard({ onStart }) {
       </div>
 
       <div className="relative z-10 pt-6">
+        {error && (
+          <p
+            role="alert"
+            className="mb-3 flex items-center gap-1.5 text-body-sm text-error">
+            <Icon name="error" size={14} />
+            {error}
+          </p>
+        )}
         <button
           type="button"
-          onClick={() => onStart(code)}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary text-title-md text-on-primary shadow transition-all hover:bg-primary-container active:scale-[0.99]">
+          onClick={onStart}
+          disabled={busy}
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary text-title-md text-on-primary shadow transition-all hover:bg-primary-container active:scale-[0.99] disabled:opacity-70">
           <Icon name="bolt" size={20} />
-          Start instant meeting
+          {busy ? "Creating meeting…" : "Start instant meeting"}
         </button>
       </div>
     </div>
