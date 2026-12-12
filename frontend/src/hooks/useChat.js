@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // STEP 5: chat. Messages travel through the SERVER (not peer-to-peer):
-//   me ── "chat-message"(text, myName) ──► server ──► everyone in the room
+//   me ── "chat-message"(text) ──► server (adds my name) ──► everyone in the room
 // The server also keeps history and replays it to people who join later.
 // ─────────────────────────────────────────────────────────────────────────────
-export function useChat({ socket, username }) {
+export function useChat({ socket }) {
   const [messages, setMessages] = useState([]);
   const [unread, setUnread] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
@@ -29,9 +29,9 @@ export function useChat({ socket, username }) {
   const sendMessage = useCallback(
     (text) => {
       const clean = text.trim();
-      if (clean) socket.emit("chat-message", clean, username);
+      if (clean) socket.emit("chat-message", clean); // the server adds my name
     },
-    [socket, username],
+    [socket],
   );
 
   const toggleChat = useCallback(() => {

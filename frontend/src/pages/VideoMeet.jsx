@@ -1,125 +1,105 @@
 import { useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { activityService } from "../api/activityService";
+import { Link, useParams } from "react-router-dom";
+import FullPageSpinner from "../components/common/FullPageSpinner.jsx";
+import GateScreen, {
+  ghostBtn,
+  primaryBtn,
+} from "../components/meeting/GateScreen.jsx";
+import MeetingRoom from "../components/meeting/MeetingRoom.jsx";
 import { useAuth } from "../hooks/useAuth";
-import { useChat } from "../hooks/useChat";
-import { useLocalMedia } from "../hooks/useLocalMedia";
-import { usePeerMesh } from "../hooks/usePeerMesh";
-import { useRoomSocket } from "../hooks/useRoomSocket";
-import { useScreenShare } from "../hooks/useScreenShare";
-import ChatPanel from "../components/meeting/ChatPanel.jsx";
-import ControlBar from "../components/meeting/ControlBar.jsx";
-import Lobby from "../components/meeting/Lobby.jsx";
-import VideoTile from "../components/meeting/VideoTile.jsx";
+import { useRoomStatus } from "../hooks/useRoomStatus";
+
+// What to show for each way a meeting can be unavailable / over.
+const OUTCOMES = {
+  unavailable: { icon: "event_busy", title: "Meeting unavailable" },
+  ended: { icon: "call_end", title: "Meeting ended" },
+  declined: { icon: "block", title: "Request declined", tone: "danger" },
+  disconnected: { icon: "wifi_off", title: "Connection lost", tone: "danger" },
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
-// This page only CONNECTS the pieces. Read it top to bottom = the whole system:
-//
-//   useLocalMedia   my camera + mic                 (hooks/useLocalMedia.js)
-//   useRoomSocket   the signaling connection         (hooks/useRoomSocket.js)
-//   usePeerMesh     connections to every other user  (hooks/usePeerMesh.js)
-//   useScreenShare  swap camera <-> screen           (hooks/useScreenShare.js)
-//   useChat         chat through the server          (hooks/useChat.js)
+// The door of a meeting. A code is NOT enough to get in: first we ask the
+// server if the meeting is live, and only then do we open camera/socket
+// (MeetingRoom). When the meeting is over we swap back to a plain message.
 // ─────────────────────────────────────────────────────────────────────────────
 export default function VideoMeet() {
-  const { code } = useParams(); // room code from the URL: /room/:code
-  const navigate = useNavigate();
-  const location = useLocation(); // Dashboard/History pass { role } here
-  const { user, isAuthenticated } = useAuth(); // guests are allowed, so user can be null
+  const { code: rawCode } = useParams(); // /room/:code
+  const code = rawCode.toLowerCase();
+  const { isAuthenticated } = useAuth();
+  const { status, info, retry } = useRoomStatus(code);
+  const [outcome, setOutcome] = useState(null); // set by MeetingRoom when the meeting is over
 
-  const [joined, setJoined] = useState(false);
-  const [username, setUsername] = useState(user?.name ?? "");
+  const home = (
+    <Link to={isAuthenticated ? "/dashboard" : "/"} className={primaryBtn}>
+      {isAuthenticated ? "Back to dashboard" : "Back to home"}
+    </Link>
+  );
 
-  // 1. open my camera/mic right away (the lobby shows the preview)
-  const media = useLocalMedia();
-  // 2. prepare the socket (not connected until I press Join)
-  const { socket, join, leave } = useRoomSocket(code);
-  // 3. everything WebRTC: connect to the others, receive their video
-  const { remoteStreams, replaceVideoTrack } = usePeerMesh({
-    socket,
-    localStream: media.stream,
-  });
-  // 4. optional extras
-  const screen = useScreenShare({
-    cameraStream: media.stream,
-    replaceVideoTrack,
-  });
-  const chat = useChat({ socket, username: username.trim() });
-
-  const handleJoin = () => {
-    setJoined(true);
-    // Signed-in users get this room added to their history (best effort: a
-    // failure here must never block the call).
-    if (isAuthenticated) {
-      activityService
-        .add({
-          meetingCode: code.toLowerCase(),
-          role: location.state?.role ?? "joined",
-        })
-        .catch(() => {});
-    }
-    join(); // connect -> useRoomSocket sends "join-call" -> server tells everyone -> handshakes start
-  };
-
-  const handleLeave = () => {
-    leave();
-    navigate("/"); // leaving the page also stops camera + closes connections (hook cleanups)
-  };
-
-  if (!joined) {
+  // The meeting ended / you were declined / you got disconnected.
+  if (outcome) {
+    const view = OUTCOMES[outcome.kind];
     return (
-      <Lobby
-        code={code}
-        username={username}
-        onUsernameChange={setUsername}
-        stream={media.stream}
-        ready={media.ready}
-        camOn={media.camOn}
-        micOn={media.micOn}
-        onToggleCamera={media.toggleCamera}
-        onToggleMic={media.toggleMic}
-        onJoin={handleJoin}
-      />
+      <GateScreen
+        icon={view.icon}
+        tone={view.tone}
+        title={view.title}
+        message={outcome.message}>
+        {home}
+        {outcome.kind === "disconnected" && (
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className={ghostBtn}>
+            Try again
+          </button>
+        )}
+      </GateScreen>
     );
   }
 
-  const remotes = Object.entries(remoteStreams); // [[socketId, stream], ...]
+  if (status === "checking") return <FullPageSpinner />;
 
+  if (status === "error") {
+    return (
+      <GateScreen
+        icon="cloud_off"
+        tone="danger"
+        title="Can't reach Meetly"
+        message="Check your connection and try again.">
+        <button type="button" onClick={retry} className={primaryBtn}>
+          Retry
+        </button>
+        {home}
+      </GateScreen>
+    );
+  }
+
+  if (status === "unavailable") {
+    const waiting = info.state === "not_started";
+    return (
+      <GateScreen
+        spinner={waiting}
+        tone={waiting ? "info" : "neutral"}
+        icon={info.state === "ended" ? "call_end" : "search_off"}
+        title={
+          waiting
+            ? "Waiting for the host"
+            : info.state === "ended"
+              ? "Meeting ended"
+              : "Meeting not found"
+        }
+        message={
+          waiting
+            ? `${info.message} We'll let you in the moment it starts.`
+            : info.message
+        }>
+        {home}
+      </GateScreen>
+    );
+  }
+
+  // key={code}: opening a different room always starts from a clean slate.
   return (
-    <div className="flex h-dvh flex-col gap-3 bg-slate-950 p-3">
-      <div className="flex min-h-0 flex-1 flex-col gap-3 sm:flex-row">
-        <div className="grid min-h-0 flex-1 auto-rows-fr content-center gap-3 overflow-y-auto [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
-          <VideoTile
-            stream={screen.previewStream}
-            label={screen.isSharing ? "You (screen)" : "You"}
-            muted
-            mirrored={!screen.isSharing}
-          />
-          {remotes.map(([id, stream]) => (
-            // We only know the other person's socket id (not their name yet).
-            <VideoTile
-              key={id}
-              stream={stream}
-              label={`Guest ${id.slice(0, 4)}`}
-            />
-          ))}
-        </div>
-
-        {chat.isOpen && (
-          <ChatPanel
-            messages={chat.messages}
-            onSend={chat.sendMessage}
-            onClose={chat.toggleChat}
-          />
-        )}
-      </div>
-
-      <ControlBar
-        media={media}
-        screen={screen}
-        chat={chat}
-        onLeave={handleLeave}
-      />
-    </div>
+    <MeetingRoom key={code} code={code} info={info} onOutcome={setOutcome} />
   );
 }

@@ -32,7 +32,7 @@ function RoundButton({
   );
 }
 
-export default function ControlBar({ media, screen, chat, onLeave }) {
+export default function ControlBar({ media, screen, chat, onLeave, leaveLabel = "Leave" }) {
   return (
     <div className="flex items-center justify-center gap-3 rounded-full bg-slate-900/80 px-4 py-2 backdrop-blur">
       <RoundButton
@@ -62,7 +62,7 @@ export default function ControlBar({ media, screen, chat, onLeave }) {
         badge={chat.unread}
         onClick={chat.toggleChat}
       />
-      <RoundButton icon="call_end" label="Leave" danger onClick={onLeave} />
+      <RoundButton icon="call_end" label={leaveLabel} danger onClick={onLeave} />
     </div>
   );
 }
