@@ -1,17 +1,7 @@
 import { useEffect, useState } from "react";
 import { greetingFor } from "../../utils/format";
+import { formatTimeOfDay, formatWeekdayDate, tzLabel } from "../../utils/time";
 import Icon from "../common/Icon";
-
-const dateFmt = new Intl.DateTimeFormat(undefined, {
-  weekday: "long",
-  month: "short",
-  day: "numeric",
-});
-const timeFmt = new Intl.DateTimeFormat(undefined, {
-  hour: "numeric",
-  minute: "2-digit",
-});
-const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export default function GreetingHeader({ name }) {
   const [now, setNow] = useState(() => new Date());
@@ -41,10 +31,10 @@ export default function GreetingHeader({ name }) {
         </span>
         <span className="flex flex-col pr-3">
           <span className="text-title-md text-on-surface">
-            {dateFmt.format(now)}
+            {formatWeekdayDate(now)}
           </span>
           <span className="text-label-sm font-medium text-on-surface-variant">
-            {timeFmt.format(now)} · {timeZone}
+            {formatTimeOfDay(now)} · {tzLabel(now)}
           </span>
         </span>
       </div>

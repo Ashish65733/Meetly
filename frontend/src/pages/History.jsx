@@ -9,6 +9,7 @@ import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { downloadCsv } from "../utils/exportCsv";
 import { useStartMeeting } from "../hooks/useStartMeeting";
 import { getErrorMessage } from "../utils/validators";
+import { formatStamp, tzLabel } from "../utils/time";
 
 export default function History() {
   const navigate = useNavigate();
@@ -72,10 +73,10 @@ export default function History() {
       } while (page <= pages);
 
       downloadCsv(
-        `meetly-history-${new Date().toISOString().slice(0, 10)}.csv`,
-        ["Date", "Room code", "Role", "Link"],
+        `meetly-history-${formatStamp(new Date()).slice(0, 10)}.csv`,
+        [`Date (${tzLabel()})`, "Room code", "Role", "Link"],
         rows.map((m) => [
-          new Date(m.date).toISOString(),
+          formatStamp(m.date),
           m.meetingCode,
           m.role,
           `${window.location.origin}/room/${m.meetingCode}`,

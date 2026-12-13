@@ -1,5 +1,6 @@
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { formatTime } from "../../utils/format";
+import { tzLabel } from "../../utils/time";
 import Icon from "../common/Icon";
 
 export default function MeetingRow({ item, onRejoin }) {
@@ -25,7 +26,7 @@ export default function MeetingRow({ item, onRejoin }) {
           <p className="flex items-center gap-1 text-label-sm font-medium text-on-surface-variant">
             <Icon name="schedule" size={14} />
             <time dateTime={new Date(item.date).toISOString()}>
-              {formatTime(item.date)}
+              {formatTime(item.date)} {tzLabel(item.date)}
             </time>
           </p>
         </div>

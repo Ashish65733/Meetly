@@ -1,31 +1,22 @@
+import { daysAgo, formatDateShort, formatTimeOfDay, localParts } from "./time";
+
+// Greeting for the viewer's local hour.
 export function greetingFor(date = new Date()) {
-  const h = date.getHours();
+  const h = localParts(date).hour;
   if (h < 5) return "Good night";
   if (h < 12) return "Good morning";
   if (h < 17) return "Good afternoon";
   return "Good evening";
 }
 
-const timeFmt = new Intl.DateTimeFormat(undefined, {
-  hour: "numeric",
-  minute: "2-digit",
-});
-const dateFmt = new Intl.DateTimeFormat(undefined, {
-  month: "short",
-  day: "numeric",
-});
-
-// "Today, 10:30 AM" / "Yesterday, 3:00 PM" / "Dec 3, 3:00 PM"
+// "Today, 10:30 AM" / "Yesterday, 3:00 PM" / "13 Dec, 3:00 PM"  (viewer's time)
 export function formatWhen(ts, now = new Date()) {
-  const d = new Date(ts);
-  const startOfDay = (x) =>
-    new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-  const diffDays = Math.round((startOfDay(now) - startOfDay(d)) / 86_400_000);
+  const diff = daysAgo(ts, now);
   const day =
-    diffDays === 0 ? "Today" : diffDays === 1 ? "Yesterday" : dateFmt.format(d);
-  return `${day}, ${timeFmt.format(d)}`;
+    diff === 0 ? "Today" : diff === 1 ? "Yesterday" : formatDateShort(ts);
+  return `${day}, ${formatTimeOfDay(ts)}`;
 }
 
 export function formatTime(ts) {
-  return timeFmt.format(new Date(ts));
+  return formatTimeOfDay(ts);
 }
