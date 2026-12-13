@@ -7,6 +7,7 @@ const NAV = [
   { label: "Features", href: "/#features" },
   { label: "How it works", href: "/#how-it-works" },
   { label: "Join a room", href: "/#join" },
+  { label: "About", href: "/about" },
 ];
 
 export default function PublicHeader() {
