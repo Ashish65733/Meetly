@@ -1,11 +1,13 @@
 import userModel from "../models/user.model.js";
 import meetingModel from "../models/meeting.model.js";
+import Room from "../models/room.model.js";
 import bcrypt from "bcrypt";
 import httpStatus from "http-status";
 import crypto from "crypto";
 
 const USERNAME_RE = /^[A-Za-z0-9_]{4,20}$/;
 const MIN_PASSWORD_LENGTH = 6;
+const MAX_NAME_LENGTH = 60;
 // Activity (meeting history)
 const ROOM_CODE_RE = /^[a-z0-9][a-z0-9-]{2,31}$/;
 const ROLES = ["hosted", "joined"];
@@ -111,6 +113,117 @@ export const register = async (req, res) => {
 // GET /me  (requireAuth) -> current user, used by the client to restore a session
 export const me = async (req, res) => {
   return res.status(httpStatus.OK).json({ user: publicUser(req.user) });
+};
+
+// PATCH /me  (requireAuth) { name } -> update the display name
+export const updateProfile = async (req, res) => {
+  const name =
+    typeof req.body.name === "string"
+      ? req.body.name.trim().replace(/\s+/g, " ")
+      : "";
+  if (!name) {
+    return res
+      .status(httpStatus.BAD_REQUEST)
+      .json({ message: "Name can't be empty" });
+  }
+  if (name.length > MAX_NAME_LENGTH) {
+    return res
+      .status(httpStatus.BAD_REQUEST)
+      .json({ message: `Name must be at most ${MAX_NAME_LENGTH} characters` });
+  }
+
+  try {
+    req.user.name = name;
+    await req.user.save();
+    return res
+      .status(httpStatus.OK)
+      .json({ message: "Profile updated", user: publicUser(req.user) });
+  } catch (err) {
+    return res
+      .status(httpStatus.INTERNAL_SERVER_ERROR)
+      .json({ message: `Something went wrong : ${err.message}` });
+  }
+};
+
+// POST /change-password  (requireAuth) { currentPassword, newPassword }
+export const changePassword = async (req, res) => {
+  const currentPassword =
+    typeof req.body.currentPassword === "string"
+      ? req.body.currentPassword
+      : "";
+  const newPassword =
+    typeof req.body.newPassword === "string" ? req.body.newPassword : "";
+
+  if (!currentPassword || !newPassword) {
+    return res
+      .status(httpStatus.BAD_REQUEST)
+      .json({ message: "All fields are required" });
+  }
+  if (newPassword.length < MIN_PASSWORD_LENGTH) {
+    return res.status(httpStatus.BAD_REQUEST).json({
+      message: `Password must be at least ${MIN_PASSWORD_LENGTH} characters`,
+    });
+  }
+  if (newPassword === currentPassword) {
+    return res
+      .status(httpStatus.BAD_REQUEST)
+      .json({ message: "New password must be different from the current one" });
+  }
+
+  try {
+    // 400, not 401: a 401 would make the client think the login expired.
+    if (!(await bcrypt.compare(currentPassword, req.user.password))) {
+      return res
+        .status(httpStatus.BAD_REQUEST)
+        .json({ message: "Current password is incorrect" });
+    }
+    req.user.password = await bcrypt.hash(newPassword, 10);
+    await req.user.save();
+    return res.status(httpStatus.OK).json({ message: "Password changed" });
+  } catch (err) {
+    return res
+      .status(httpStatus.INTERNAL_SERVER_ERROR)
+      .json({ message: `Something went wrong : ${err.message}` });
+  }
+};
+
+// DELETE /me  (requireAuth) { password } -> removes the account and its history,
+// and closes meetings it created that have not started yet.
+export const deleteAccount = async (req, res) => {
+  const password =
+    typeof req.body?.password === "string" ? req.body.password : "";
+  if (!password) {
+    return res
+      .status(httpStatus.BAD_REQUEST)
+      .json({ message: "Enter your password to confirm" });
+  }
+
+  try {
+    if (!(await bcrypt.compare(password, req.user.password))) {
+      return res
+        .status(httpStatus.BAD_REQUEST)
+        .json({ message: "Password is incorrect" });
+    }
+
+    await meetingModel.deleteMany({ user_id: String(req.user._id) });
+    await Room.updateMany(
+      { hostUserId: req.user._id, status: "pending" },
+      {
+        $set: {
+          status: "ended",
+          endedAt: new Date(),
+          endReason: "host-deleted",
+        },
+      },
+    );
+    await userModel.deleteOne({ _id: req.user._id });
+
+    return res.status(httpStatus.OK).json({ message: "Account deleted" });
+  } catch (err) {
+    return res
+      .status(httpStatus.INTERNAL_SERVER_ERROR)
+      .json({ message: `Something went wrong : ${err.message}` });
+  }
 };
 
 export const logout = async (req, res) => {
