@@ -3,6 +3,7 @@ import {
   createBlackVideoTrack,
   createSilentAudioTrack,
 } from "../utils/placeholderTracks";
+import { loadPreferences } from "../utils/preferences";
 
 // Try the best case first, then fall back. This way someone with a mic but no
 // camera (or who denies only the camera) can still join.
@@ -61,12 +62,21 @@ export function useLocalMedia() {
       if (!s.getVideoTracks().length) s.addTrack(createBlackVideoTrack());
       if (!s.getAudioTracks().length) s.addTrack(createSilentAudioTrack());
 
+      // Settings page: should the camera / mic start ON or OFF when you join?
+      const prefs = loadPreferences();
+      const startCam = cam && prefs.camera;
+      const startMic = mic && prefs.mic;
+      if (cam && !startCam)
+        s.getVideoTracks().forEach((t) => (t.enabled = false));
+      if (mic && !startMic)
+        s.getAudioTracks().forEach((t) => (t.enabled = false));
+
       streamRef.current = s;
       setStream(s);
       setHasCamera(cam);
       setHasMic(mic);
-      setCamOn(cam);
-      setMicOn(mic);
+      setCamOn(startCam);
+      setMicOn(startMic);
     })();
 
     return () => {

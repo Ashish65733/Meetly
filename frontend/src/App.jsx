@@ -9,6 +9,8 @@ import VideoMeet from "./pages/VideoMeet.jsx";
 import History from "./pages/History.jsx";
 import AdaptiveLayout from "./components/layout/AdaptiveLayout.jsx";
 import About from "./pages/About.jsx";
+import Profile from "./pages/Profile.jsx";
+import Settings from "./pages/Settings.jsx";
 
 export default function App() {
   return (
@@ -26,6 +28,8 @@ export default function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/history" element={<History />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/settings" element={<Settings />} />
             </Route>
           </Route>
         </Routes>
