@@ -5,6 +5,7 @@ import {
   MESSAGES,
   RESERVED_CODES,
   ROOM_CODE_RE,
+  cancelPending,
   cleanTitle,
   countUpcoming,
   createRoom,
@@ -13,6 +14,7 @@ import {
   normalizeCode,
   parseScheduledFor,
   resolveRoom,
+  updateUpcoming,
 } from "../services/roomService.js";
 
 const toPublic = (room) => ({
@@ -132,6 +134,73 @@ export const upcoming = async (req, res) => {
   try {
     const rooms = await listUpcoming(req.user._id);
     return res.json({ rooms: rooms.map(toPublic) });
+  } catch (err) {
+    return res
+      .status(httpStatus.INTERNAL_SERVER_ERROR)
+      .json({ message: `Something went wrong : ${err.message}` });
+  }
+};
+
+// PATCH /api/rooms/:code   (host only)   { title?, scheduledFor? }
+// Edit a scheduled meeting that hasn't started yet.
+export const update = async (req, res) => {
+  try {
+    const code = normalizeCode(req.params.code);
+    const patch = {};
+
+    if (req.body?.title !== undefined) {
+      const title = cleanTitle(req.body.title);
+      if (title.length > MAX_TITLE_LENGTH) {
+        return res.status(httpStatus.BAD_REQUEST).json({
+          message: `Title must be at most ${MAX_TITLE_LENGTH} characters.`,
+        });
+      }
+      patch.title = title;
+    }
+    if (req.body?.scheduledFor !== undefined) {
+      const parsed = parseScheduledFor(req.body.scheduledFor);
+      if (parsed.error)
+        return res
+          .status(httpStatus.BAD_REQUEST)
+          .json({ message: parsed.error });
+      patch.scheduledFor = parsed.date;
+    }
+    if (!Object.keys(patch).length) {
+      return res
+        .status(httpStatus.BAD_REQUEST)
+        .json({ message: "Nothing to update." });
+    }
+
+    const room = await updateUpcoming(code, req.user._id, patch);
+    if (!room) {
+      return res.status(httpStatus.NOT_FOUND).json({
+        message:
+          "This meeting can't be edited. It may have started, ended or been cancelled.",
+      });
+    }
+    return res.json({ room: toPublic(room) });
+  } catch (err) {
+    return res
+      .status(httpStatus.INTERNAL_SERVER_ERROR)
+      .json({ message: `Something went wrong : ${err.message}` });
+  }
+};
+
+// DELETE /api/rooms/:code   (host only)
+// Cancels a meeting that hasn't started. The code can't be used again.
+export const cancel = async (req, res) => {
+  try {
+    const room = await cancelPending(
+      normalizeCode(req.params.code),
+      req.user._id,
+    );
+    if (!room) {
+      return res.status(httpStatus.NOT_FOUND).json({
+        message:
+          "This meeting can't be cancelled. It may have started or already ended.",
+      });
+    }
+    return res.json({ message: "Meeting cancelled" });
   } catch (err) {
     return res
       .status(httpStatus.INTERNAL_SERVER_ERROR)
