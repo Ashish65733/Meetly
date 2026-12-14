@@ -20,10 +20,16 @@ const roomSchema = new Schema({
     default: "pending",
     index: true,
   },
+  title: {
+    type: String,
+    trim: true,
+    maxlength: 80,
+  }, // scheduled meetings only
+  scheduledFor: { type: Date, index: true }, // set for scheduled meetings, empty for instant ones
   createdAt: { type: Date, default: Date.now },
   startedAt: { type: Date },
   endedAt: { type: Date },
-  endReason: { type: String }, // host-left | expired | server-restart
+  endReason: { type: String }, // host-left | expired | server-restart | cancelled | host-deleted
 });
 
 const Room = mongoose.model("Room", roomSchema);
