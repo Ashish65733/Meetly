@@ -8,6 +8,7 @@ import GateScreen, {
 import MeetingRoom from "../components/meeting/MeetingRoom.jsx";
 import { useAuth } from "../hooks/useAuth";
 import { useRoomStatus } from "../hooks/useRoomStatus";
+import { formatDateTime, isPast } from "../utils/time";
 
 // What to show for each way a meeting can be unavailable / over.
 const OUTCOMES = {
@@ -76,22 +77,31 @@ export default function VideoMeet() {
 
   if (status === "unavailable") {
     const waiting = info.state === "not_started";
+    // A scheduled meeting visited early: say when it's planned (in the viewer's own time zone).
+    const early = waiting && info.scheduledFor && !isPast(info.scheduledFor);
+    const name = info.title ? `${info.title}. ` : "";
     return (
       <GateScreen
-        spinner={waiting}
+        spinner={waiting && !early}
         tone={waiting ? "info" : "neutral"}
-        icon={info.state === "ended" ? "call_end" : "search_off"}
+        icon={
+          early ? "event" : info.state === "ended" ? "call_end" : "search_off"
+        }
         title={
-          waiting
-            ? "Waiting for the host"
-            : info.state === "ended"
-              ? "Meeting ended"
-              : "Meeting not found"
+          early
+            ? "This meeting is scheduled"
+            : waiting
+              ? "Waiting for the host"
+              : info.state === "ended"
+                ? "Meeting ended"
+                : "Meeting not found"
         }
         message={
-          waiting
-            ? `${info.message} We'll let you in the moment it starts.`
-            : info.message
+          early
+            ? `${name}It starts ${formatDateTime(info.scheduledFor)}. Keep this page open and we'll let you in once the host starts it.`
+            : waiting
+              ? `${info.message} We'll let you in the moment it starts.`
+              : info.message
         }>
         {home}
       </GateScreen>
