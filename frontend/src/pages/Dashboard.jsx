@@ -3,7 +3,7 @@ import CreateMeetingCard from "../components/deshboard/CreateMeetingCard.jsx";
 import GreetingHeader from "../components/deshboard/GreetingHeader.jsx";
 import JoinMeetingCard from "../components/deshboard/JoinMeetingCard.jsx";
 import RecentMeetings from "../components/deshboard/RecentMeetings.jsx";
-import UpcomingMeetings from "../components/dashboard/UpcomingMeetings";
+import UpcomingMeetings from "../components/deshboard/UpcomingMeetings.jsx";
 import { useAuth } from "../hooks/useAuth";
 import { useRecentActivity } from "../hooks/useRecentActivity.js";
 import { useUpcoming } from "../hooks/useUpcoming";

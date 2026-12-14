@@ -11,6 +11,7 @@ import AdaptiveLayout from "./components/layout/AdaptiveLayout.jsx";
 import About from "./pages/About.jsx";
 import Profile from "./pages/Profile.jsx";
 import Settings from "./pages/Settings.jsx";
+import Schedule from "./pages/Schedule.jsx";
 
 export default function App() {
   return (
