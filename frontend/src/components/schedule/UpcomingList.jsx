@@ -36,7 +36,13 @@ function Skeleton() {
   );
 }
 
-export default function UpcomingList({ status, items, error, onRetry }) {
+export default function UpcomingList({
+  status,
+  items,
+  error,
+  onRetry,
+  onCancelled,
+}) {
   if (status === "loading") return <Skeleton />;
 
   if (status === "error") {
@@ -69,7 +75,7 @@ export default function UpcomingList({ status, items, error, onRetry }) {
   return (
     <ul className="divide-y divide-surface-container-high/50 overflow-hidden rounded-xl bg-surface-container-lowest shadow-sm">
       {items.map((item) => (
-        <UpcomingRow key={item.code} item={item} />
+        <UpcomingRow key={item.code} item={item} onCancelled={onCancelled} />
       ))}
     </ul>
   );
