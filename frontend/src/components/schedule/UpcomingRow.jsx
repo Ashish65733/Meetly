@@ -10,14 +10,16 @@ import {
 import { formatDateTime, isPast, relativeDay } from "../../utils/time";
 import { getErrorMessage } from "../../utils/validators";
 import Icon from "../common/Icon";
+import ScheduleForm from "./ScheduleForm";
 
 const iconBtn =
   "flex h-9 w-9 items-center justify-center rounded-lg bg-surface-container-low text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface";
 const textBtn =
   "flex items-center gap-1 text-label-md font-semibold text-primary hover:text-primary-container";
 
-export default function UpcomingRow({ item, onCancelled }) {
+export default function UpcomingRow({ item, onCancelled, onUpdated }) {
   const { copiedKey, copy } = useCopyToClipboard();
+  const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -41,6 +43,30 @@ export default function UpcomingRow({ item, onCancelled }) {
       setBusy(false);
     }
   };
+
+  const save = async ({ title, scheduledFor }) => {
+    const { data } = await roomService.update(item.code, {
+      title,
+      scheduledFor: scheduledFor.toISOString(),
+    });
+    onUpdated(data.room);
+    setEditing(false);
+  };
+
+  if (editing) {
+    return (
+      <li className="space-y-4 p-4 sm:p-5">
+        <h3 className="text-title-md text-on-surface">Edit meeting</h3>
+        <ScheduleForm
+          initial={item}
+          submitLabel="Save changes"
+          busyLabel="Saving…"
+          onSubmit={save}
+          onCancel={() => setEditing(false)}
+        />
+      </li>
+    );
+  }
 
   return (
     <li className="space-y-3 p-4 sm:p-5">
@@ -82,6 +108,14 @@ export default function UpcomingRow({ item, onCancelled }) {
               size={18}
               className={copiedKey === item.code ? "text-secondary" : ""}
             />
+          </button>
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            aria-label={`Edit ${item.title || item.code}`}
+            title="Edit title or time"
+            className={iconBtn}>
+            <Icon name="edit" size={18} />
           </button>
           <button
             type="button"

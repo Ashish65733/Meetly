@@ -42,6 +42,7 @@ export default function UpcomingList({
   error,
   onRetry,
   onCancelled,
+  onUpdated,
 }) {
   if (status === "loading") return <Skeleton />;
 
@@ -75,7 +76,12 @@ export default function UpcomingList({
   return (
     <ul className="divide-y divide-surface-container-high/50 overflow-hidden rounded-xl bg-surface-container-lowest shadow-sm">
       {items.map((item) => (
-        <UpcomingRow key={item.code} item={item} onCancelled={onCancelled} />
+        <UpcomingRow
+          key={item.code}
+          item={item}
+          onCancelled={onCancelled}
+          onUpdated={onUpdated}
+        />
       ))}
     </ul>
   );

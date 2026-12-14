@@ -52,6 +52,7 @@ export default function Schedule() {
             error={upcoming.error}
             onRetry={upcoming.retry}
             onCancelled={upcoming.remove}
+            onUpdated={upcoming.upsert}
           />
         </section>
       </div>
