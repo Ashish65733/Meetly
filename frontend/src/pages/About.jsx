@@ -24,6 +24,16 @@ const FEATURES = [
     text: "Guests wait outside until the host lets them in.",
   },
   {
+    icon: "event",
+    title: "Schedule ahead",
+    text: "Plan a meeting with a title and time, then edit or cancel it before it starts.",
+  },
+  {
+    icon: "calendar_add_on",
+    title: "Add to calendar",
+    text: "Send a scheduled meeting to Google Calendar or download it as an .ics file.",
+  },
+  {
     icon: "schedule",
     title: "Your own time zone",
     text: "Times show in your browser's time zone, so everyone sees their local time.",
@@ -32,6 +42,11 @@ const FEATURES = [
     icon: "history",
     title: "Meeting history",
     text: "Every meeting you hosted or joined, searchable and exportable.",
+  },
+  {
+    icon: "manage_accounts",
+    title: "Profile and settings",
+    text: "Change your name or password, and choose whether camera and mic start on.",
   },
 ];
 

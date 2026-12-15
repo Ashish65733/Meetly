@@ -93,3 +93,19 @@ export function formatStamp(ts) {
   const { date, time } = toInputs(ts);
   return `${date} ${time}`;
 }
+
+// The next half hour from now, as input values: a sensible default for "schedule a meeting".
+export function nextHalfHour(now = new Date()) {
+  const d = new Date(now);
+  d.setSeconds(0, 0);
+  d.setMinutes(d.getMinutes() < 30 ? 30 : 60); // 60 rolls over to the next hour
+  return toInputs(d);
+}
+
+export const isPast = (ts) => new Date(ts).getTime() < Date.now();
+
+// "Today" / "Tomorrow" for a moment in the viewer's time, otherwise null.
+export function relativeDay(ts) {
+  const diff = daysAgo(ts);
+  return diff === 0 ? "Today" : diff === -1 ? "Tomorrow" : null;
+}
