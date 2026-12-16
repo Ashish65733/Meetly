@@ -14,6 +14,8 @@ import JoinRequests from "./JoinRequests";
 import Lobby from "./Lobby";
 import VideoTile from "./VideoTile";
 import WaitingRoom from "./WaitingRoom";
+import MeetingHeader from "./MeetingHeader";
+import VideoGrid from "./VideoGrid";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Everything that exists only WHILE a meeting can be entered. The page
@@ -94,6 +96,23 @@ export default function MeetingRoom({ code, info, onOutcome }) {
     return p ? `${p.name}${p.isHost ? " · Host" : ""}` : "Participant";
   };
 
+  // me first, then everyone else; the grid decides where each one goes
+  const tiles = [
+    {
+      id: "me",
+      stream: screen.previewStream,
+      label: screen.isSharing
+        ? "You (screen)"
+        : session.isHost
+          ? "You · Host"
+          : "You",
+      muted: true,
+      mirrored: !screen.isSharing,
+      contain: screen.isSharing, // a shared screen must not be cropped
+    },
+    ...remotes.map(([id, stream]) => ({ id, stream, label: labelFor(id) })),
+  ];
+
   return (
     <div className="flex h-dvh flex-col gap-3 bg-slate-950 p-3">
       {session.isHost && (
@@ -106,24 +125,10 @@ export default function MeetingRoom({ code, info, onOutcome }) {
         />
       )}
 
+      <MeetingHeader title={info?.title || code} count={tiles.length} />
+
       <div className="flex min-h-0 flex-1 flex-col gap-3 sm:flex-row">
-        <div className="grid min-h-0 flex-1 auto-rows-fr content-center gap-3 overflow-y-auto [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
-          <VideoTile
-            stream={screen.previewStream}
-            label={
-              screen.isSharing
-                ? "You (screen)"
-                : session.isHost
-                  ? "You · Host"
-                  : "You"
-            }
-            muted
-            mirrored={!screen.isSharing}
-          />
-          {remotes.map(([id, stream]) => (
-            <VideoTile key={id} stream={stream} label={labelFor(id)} />
-          ))}
-        </div>
+        <VideoGrid tiles={tiles} />
 
         {chat.isOpen && (
           <ChatPanel
