@@ -12,10 +12,9 @@ import ControlBar from "./ControlBar";
 import EndMeetingDialog from "./EndMeetingDialog";
 import JoinRequests from "./JoinRequests";
 import Lobby from "./Lobby";
-import VideoTile from "./VideoTile";
-import WaitingRoom from "./WaitingRoom";
-import MeetingHeader from "./MeetingHeader";
-import VideoGrid from "./VideoGrid";
+import WaitingRoom from "./WaitingRoom.jsx";
+import MeetingHeader from "./MeetingHeader.jsx";
+import VideoGrid from "./VideoGrid.jsx";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Everything that exists only WHILE a meeting can be entered. The page
