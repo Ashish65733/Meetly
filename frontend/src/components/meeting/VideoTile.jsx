@@ -7,6 +7,7 @@ export default function VideoTile({
   label,
   muted = false,
   mirrored = false,
+  contain = false,
 }) {
   const videoRef = useRef(null);
 
@@ -15,16 +16,18 @@ export default function VideoTile({
   }, [stream]);
 
   return (
-    <div className="relative aspect-video overflow-hidden rounded-2xl bg-slate-800">
+    // the grid gives this box its size, so it just fills it
+    <div
+      className={`relative h-full w-full overflow-hidden rounded-2xl ${contain ? "bg-black" : "bg-slate-800"}`}>
       {/* muted on MY tile, otherwise I would hear myself (echo) */}
       <video
         ref={videoRef}
         autoPlay
         playsInline
         muted={muted}
-        className={`h-full w-full object-cover ${mirrored ? "-scale-x-100" : ""}`}
+        className={`h-full w-full ${contain ? "object-contain" : "object-cover"} ${mirrored ? "-scale-x-100" : ""}`}
       />
-      <span className="absolute bottom-2 left-2 rounded-full bg-black/55 px-2.5 py-1 text-label-sm text-white">
+      <span className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-black/55 px-2.5 py-1 text-label-sm text-white">
         {label}
       </span>
     </div>
