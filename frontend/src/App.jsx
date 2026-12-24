@@ -13,6 +13,7 @@ import Profile from "./pages/Profile.jsx";
 import Settings from "./pages/Settings.jsx";
 import Schedule from "./pages/Schedule.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import Unauthorized from "./pages/Unauthorized.jsx";
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/lobby/:code" element={<VideoMeet />} />
           <Route element={<AdaptiveLayout />}>
             <Route path="/about" element={<About />} />
+            <Route path="/401" element={<Unauthorized />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/history" element={<History />} />
