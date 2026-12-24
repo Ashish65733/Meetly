@@ -14,32 +14,38 @@ import Settings from "./pages/Settings.jsx";
 import Schedule from "./pages/Schedule.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Unauthorized from "./pages/Unauthorized.jsx";
+import { BackendProvider } from "./contexts/BackendProvider.jsx";
+import BackendGate from "./components/common/BackendGate.jsx";
 
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <Routes>
-          <Route element={<PublicRoute />}>
-            <Route path="/auth" element={<Authentication />} />
-            <Route path="/" element={<LandingPage />} />
-          </Route>
-          <Route path="/room/:code" element={<VideoMeet />} />
-          <Route path="/lobby/:code" element={<VideoMeet />} />
-          <Route element={<AdaptiveLayout />}>
-            <Route path="/about" element={<About />} />
-            <Route path="/401" element={<Unauthorized />} />
-            <Route element={<ProtectedRoute />}>
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/history" element={<History />} />
-              <Route path="/schedule" element={<Schedule />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/settings" element={<Settings />} />
-            </Route>
-            <Route path="*" element={<NotFound />} />
-          </Route>
-        </Routes>
-      </AuthProvider>
+      <BackendProvider>
+        <BackendGate>
+          <AuthProvider>
+            <Routes>
+              <Route element={<PublicRoute />}>
+                <Route path="/auth" element={<Authentication />} />
+                <Route path="/" element={<LandingPage />} />
+              </Route>
+              <Route path="/room/:code" element={<VideoMeet />} />
+              <Route path="/lobby/:code" element={<VideoMeet />} />
+              <Route element={<AdaptiveLayout />}>
+                <Route path="/about" element={<About />} />
+                <Route path="/401" element={<Unauthorized />} />
+                <Route element={<ProtectedRoute />}>
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/history" element={<History />} />
+                  <Route path="/schedule" element={<Schedule />} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/settings" element={<Settings />} />
+                </Route>
+                <Route path="*" element={<NotFound />} />
+              </Route>
+            </Routes>
+          </AuthProvider>
+        </BackendGate>
+      </BackendProvider>
     </BrowserRouter>
   );
 }
