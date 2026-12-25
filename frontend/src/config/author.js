@@ -7,6 +7,6 @@ export const AUTHOR = {
   bio: "I built Meetly to learn how real-time video really works: WebRTC, signalling, and the full MERN stack behind it.",
   github: "https://github.com/Ashish65733",
   linkedin: "https://www.linkedin.com/in/ashish-vankar",
-  photo: "/author.jpg",
+  photo: "https://github.com/Ashish65733.png?size=256",
   repo: "https://github.com/Ashish65733/Meetly",
 };

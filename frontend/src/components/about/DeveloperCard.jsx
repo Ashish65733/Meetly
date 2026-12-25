@@ -5,6 +5,10 @@ import Icon from "../common/Icon";
 const linkBtn =
   "inline-flex h-10 items-center gap-2 rounded-lg border border-outline-variant px-4 text-label-lg text-on-surface transition-colors hover:bg-surface-container";
 
+// A round picture with a soft ring (the same shape for the photo and the initial fallback).
+const avatar =
+  "h-28 w-28 shrink-0 rounded-full shadow-md ring-4 ring-surface-container-low sm:h-32 sm:w-32";
+
 export default function DeveloperCard() {
   const [photoFailed, setPhotoFailed] = useState(false);
   const showPhoto = AUTHOR.photo && !photoFailed;
@@ -22,13 +26,17 @@ export default function DeveloperCard() {
           <img
             src={AUTHOR.photo}
             alt={`Photo of ${AUTHOR.name}`}
+            width={128}
+            height={128}
+            loading="lazy"
+            referrerPolicy="no-referrer"
             onError={() => setPhotoFailed(true)}
-            className="h-28 w-28 shrink-0 rounded-2xl object-cover shadow-md"
+            className={`${avatar} bg-surface-container object-cover`}
           />
         ) : (
           <span
             aria-hidden="true"
-            className="flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl bg-primary-container text-display-lg-mobile text-on-primary shadow-md">
+            className={`${avatar} flex items-center justify-center bg-primary-container text-display-mobile text-on-primary`}>
             {AUTHOR.name.charAt(0).toUpperCase()}
           </span>
         )}
